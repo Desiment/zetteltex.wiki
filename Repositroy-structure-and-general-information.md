@@ -12,7 +12,7 @@
     - folder ``database/``: folder for vault databases;
     - folder ``scripts/``:  folder for scripts and their configuration;
 
-## Information: ##
+## Information ##
 - **Current status** — concept. 
 - **Requirements**:
     - LuaLaTeX and bunch of LaTeX packages.
