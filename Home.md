@@ -1,6 +1,6 @@
 Aim of this wiki is provide full documentation and explanation for zetteltex.
 
-### Wiki's structure:
+### Wiki's structure
 - general:
     - repositroy structure;
     - supposed workflow and examples;
