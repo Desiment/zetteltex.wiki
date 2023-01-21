@@ -1,8 +1,8 @@
-# Repositroy structure and general information
+# Repository structure and general information
 
 ## Repository structure ##
 - ``assets/`` folder: just some resources and examples;
-- ``plugin/`` folder: bunch of usefull plugins for some programms;
+- ``plugin/`` folder: bunch of useful plugins for some programs;
 - ``tex/`` folder: all stuff for TeX and all TeX sources
     - folder ``template/``:   in this folder zetteltex's LaTeX class code is stored (and related lua code) with template ``.tex`` file;
     - folder ``resources/``:  in this folder vault stored it's resources such as tikz code, images and bibliography;
@@ -16,7 +16,7 @@
 - **Current status** — concept. 
 - **Requirements**:
     - LuaLaTeX and bunch of LaTeX packages.
-    - Python and some Python lemmatizer (depeneds on your working language).
+    - Python and some Python lemmatizer (depends on your working language).
     - [Optional] special dotfiles for better interaction.
 - **ToDo-list**
     - IMPLEMENT IT
