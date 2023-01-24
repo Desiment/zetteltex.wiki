@@ -21,14 +21,14 @@ __Resources tables__ may be organized arbitrary. The only requirement for them i
 Graphics table     : RESOURCE-NAME - RESOURCE-TYPE - PATH-TO-IMAGE
 Bibliography table : RESOURCE-NAME -  PATH-TO-BIB  -  SOURCE-PATH
 ```
-Where resource path is one from ``PNG | JPG | TIKZ ``.
+Where resource type in graphics table is one from ``PNG | JPG | TIKZ ``.
 
 __References tables__ consists of all references of some resource type to given note. Key is always a note ID (from notes database) and value is a ``#``-separated list of resources names. 
 
 ### Implementation
 Current implementation is done via Berkley's DB and it's Lua bindings LuaDB
 
-#### General: Lua
+#### General
 ``resources.lua``  - module for resource management. It is provides general framework for working with resources
 
 ``types`` - table of possible resources types.  
@@ -37,14 +37,25 @@ Current implementation is done via Berkley's DB and it's Lua bindings LuaDB
 Preparations:
 - ``resourceInitialize()`` - iterates over all resources types and runs ``type.initialize()`` for each of them.
 - ``resourceFinalize()``   - iterates over all resources types and runs ``type.finalize()`` for each of them.
+Initializing and finalizing methods are useful e.g. for bibliography. Basically, initialization starts right after ``\begin{document}`` of body and finalizing right before ``\end{document}``. 
 
 Interactions with database:
 - ``resourceFind(name, type)``     - returns ``select(type).find(name)``.
 - ``resourceLoad(name, type)``     - returns ``select(type).load(name)``. 
 - ``resourceRegister(name, type)`` - returns ``select(type).register(name)``.  
 
-#### General: TeX
-``\ResourceLoad[resource cs]{resource type}{resource name}``
+``find`` is used basically for note validation. ``register`` command creates transaction to db that registers usage of the given resource and ``load`` marks that this resource should be loaded into note (e.g. for graphics this mean that corresponding image will be placed in building folder)
+
+__Note:__ ``load`` function __does not call__ ``register`` function. This useful in case you want use resource silent, without creating database entry. For example, if you writing note about graphs and want add some example, you should done this without registering resource, because this connection is not essential: it does not matter if image will be $K_5$ or cycle $C_8$. On other side if you proving some properties of $K_5$ graph (such as [Kuratowski's theorem](https://en.wikipedia.org/wiki/Kuratowski%27s_theorem)), you of course should register usage of the $K_5$ graph's image.
+
+There some TeX wrappers for runing such commands:
+
+``\ResourceRegister{resource_type}{resource_name}`` - runs ``resourceRegister``.
+
+``\ResourceLoad[\resource_cs]{resource_type}{resource_name}`` - binds ``\resource_cs`` to 
+__result__ of ``\directlua{resourceLoad(resource_name, resource_type)}``. 
+
+Also, for resources I use, I wrote additional wrappers; They described below:
 
 #### Graphics
 ``graphics.lua``:
@@ -54,7 +65,7 @@ Interactions with database:
 - ``register(name)`` - register usage of resource ``name`` and prepares transaction.  
 - ``load(name)``     - returns ``resourceFind(name)``
 
-__High level__ stuff:
+___High level___:
 
 ```
 \Graphics[mode][parameters]{name}
@@ -75,9 +86,9 @@ Does same thing as ``\Graphics`` but with wrapped text.
 Creates a grid of images in manner of ``\Graphics command``.  
 Taken from [here](https://tex.stackexchange.com/questions/72902/how-can-i-define-a-new-command-with-variable-number-of-parameters).
 
-Note that by default all macroses above will scale your image to fit in given size.
+__Note:__ all macroses above will scale your image to fit in given size. Also they will __register usage__ - to avoid registering use starred version of command, e.g. ``\Graphics*``
 
-__Low level__ stuff:  
+___Low level___
 There is nothing. Just use ``\ResourceLoad{\PathToImage}{\GraphicsResource}{name}``, that will declare ``\PathToImage`` command which just a path to loaded image.
  
 __ToDo__:
@@ -89,9 +100,6 @@ __ToDo__:
 High level framework:
 ``\source{sourcename}``
 ``\cite{citename}``
-
-### Abstract Resources
-``\ZettelRegisterResourceType{}``
 
 
 ## Knowledges database
