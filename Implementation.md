@@ -28,16 +28,31 @@ __References tables__ consists of all references of some resource type to given 
 ### Implementation
 Current implementation is done via Berkley's DB and it's Lua bindings LuaDB
 
-``resources.lua``  - module for resource management. It is provides general framework 
+#### General: Lua
+``resources.lua``  - module for resource management. It is provides general framework for working with resources
 
-``\ResourceLoad[resource cs]{resource name}{resource type}``
+``types`` - table of possible resources types.  
+``resourceSelect(type)`` - given resource name as string  returns corresponding resource object
+
+Preparations:
+- ``resourceInitialize()`` - iterates over all resources types and runs ``type.initialize()`` for each of them.
+- ``resourceFinalize()``   - iterates over all resources types and runs ``type.finalize()`` for each of them.
+
+Interactions with database:
+- ``resourceFind(name, type)``     - returns ``select(type).find(name)``.
+- ``resourceLoad(name, type)``     - returns ``select(type).load(name)``. 
+- ``resourceRegister(name, type)`` - returns ``select(type).register(name)``.  
+
+#### General: TeX
+``\ResourceLoad[resource cs]{resource type}{resource name}``
 
 #### Graphics
 ``graphics.lua``:
 - ``initialize()`` - does nothing  
-- ``finalize()`` - does nothing  
-- ``resourceFind(name)`` - finds resource ``name`` in resources table. Returns path to resource.  
-- ``resourceRegister(name)`` - register usage of resource ``name`` and prepares transaction.  
+- ``finalize()``   - does nothing  
+- ``find(name)``     - finds resource ``name`` in resources table.  
+- ``register(name)`` - register usage of resource ``name`` and prepares transaction.  
+- ``load(name)``     - returns ``resourceFind(name)``
 
 __High level__ stuff:
 
@@ -62,7 +77,8 @@ Taken from [here](https://tex.stackexchange.com/questions/72902/how-can-i-define
 
 Note that by default all macroses above will scale your image to fit in given size.
 
-__Low level__ stuff: There is nothing. Just use ``\ResourceLoad{\PathToImage}{name}``, that will declare ``\PathToImage`` command which just a path to wanted image.
+__Low level__ stuff:  
+There is nothing. Just use ``\ResourceLoad{\PathToImage}{\GraphicsResource}{name}``, that will declare ``\PathToImage`` command which just a path to loaded image.
  
 __ToDo__:
 - Specify auto-scaling details
