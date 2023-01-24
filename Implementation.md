@@ -4,7 +4,7 @@ This section describes implementation
 
 ## Resources database
 
-### Tables:
+### Tables
 Tables database is key-value database with following tables:
 * _Resources tables_.
     * _graphics table_;
@@ -19,9 +19,9 @@ __Resources tables__ may be organized arbitrary. The only requirement for them i
 
 ```
 Graphics table     : RESOURCE-NAME - RESOURCE-TYPE - PATH-TO-IMAGE
-Bibliography table : RESOURCE-NAME -  PATH-TO-BIB  -  SOURCE-PATH
+Bibliography table : RESOURCE-NAME - RESOURCE-TYPE - PATH-TO-BIB 
 ```
-Where resource type in graphics table is one from ``PNG | JPG | TIKZ ``.
+Where resource type in graphics table is one from ``PNG | JPG | TIKZ `` and is one from ``SRC | REF `` in bibliography table.
 
 __References tables__ consists of all references of some resource type to given note. Key is always a note ID (from notes database) and value is a ``#``-separated list of resources names. 
 
@@ -50,22 +50,28 @@ __Note:__ ``load`` function __does not call__ ``register`` function. This useful
 
 There some TeX wrappers for runing such commands:
 
-``\ResourceRegister{resource_type}{resource_name}`` - runs ``resourceRegister``.
+```
+\ResourceRegister{resource_type}{resource_name}
+```
+This just runs ``resourceRegister``.
 
-``\ResourceLoad[\resource_cs]{resource_type}{resource_name}`` - binds ``\resource_cs`` to 
-__result__ of ``\directlua{resourceLoad(resource_name, resource_type)}``. 
+```
+\ResourceLoad[\resource_cs]{resource_type}{resource_name}
+```  
+It binds ``\resource_cs`` to __result__ of the ``\directlua{resourceLoad(resource_name, resource_type)}``. 
 
-Also, for resources I use, I wrote additional wrappers; They described below:
+Also, for resources I use, I wrote additional wrappers; They are described below.
+
 
 #### Graphics
 ``graphics.lua``:
 - ``initialize()`` - does nothing  
 - ``finalize()``   - does nothing  
-- ``find(name)``     - finds resource ``name`` in resources table.  
-- ``register(name)`` - register usage of resource ``name`` and prepares transaction.  
-- ``load(name)``     - returns ``resourceFind(name)``
+- ``find(name)``     - finds resource ``name`` table.  
+- ``register(name)`` - register usage of resource ``name`` and prepares transaction.
+- ``load(name)``     - returns path to image.
 
-___High level___:
+___High level___
 
 ```
 \Graphics[mode][parameters]{name}
@@ -88,18 +94,35 @@ Taken from [here](https://tex.stackexchange.com/questions/72902/how-can-i-define
 
 __Note:__ all macroses above will scale your image to fit in given size. Also they will __register usage__ - to avoid registering use starred version of command, e.g. ``\Graphics*``
 
-___Low level___
-There is nothing. Just use ``\ResourceLoad{\PathToImage}{\GraphicsResource}{name}``, that will declare ``\PathToImage`` command which just a path to loaded image.
+___Low level___  
+There is nothing. Just use 
+```
+\ResourceLoad{\PathToImage}{\GraphicsResource}{name}
+``` 
+that will declare ``\PathToImage`` command which just a path to loaded image.
  
 __ToDo__:
 - Specify auto-scaling details
 
 ### Bibliography
-``bibliography.lua``
+``bibliography.lua``:
+- ``initialize()`` - does nothing  
+- ``finalize()``   - puts bibliography for sources and for references
+- ``find(name)``     - finds resource ``name`` in resources table.  
+- ``register(name)`` - register ``name`` and prepares transaction .  
+- ``load(name)``     - returns path to ``.bib`` file
 
-High level framework:
-``\source{sourcename}``
-``\cite{citename}``
+
+___High level___  
+
+```
+\source{sourcename}
+```
+```
+\cite{citename}
+```
+
+Add sources and references respectively. As with graphics, starred versions make silent usage.  
 
 
 ## Knowledges database
