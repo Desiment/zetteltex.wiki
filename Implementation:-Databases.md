@@ -136,10 +136,15 @@ Synonyms table: SYNONYM-NAME - SYNONYM-SCOPE - KNOWLEDGE-ID
 Introduction table: KNOWLEDGE-ID - NOTE-ID
 ```
 
+```knowledges.lua```
 
 ## Notes database
-```
-```
+Notes database is Graph Database, so it does not have table structure.
+
+``notes.lua``
+- ``addTag(name)``
+- ``addProject(name)``
+- ``addCategory(name)``
 
 # Databases Implementation
 Resources and Knowledge databases are use KEY-VALUE model, DBMS: BerkleyDB. Notes database is 
