@@ -2,6 +2,18 @@ This section describes implementation of ZettelTeX databases.
 
 # Databases Interfaces:
 
+This section describes inner interfaces of databases. ZettelTeX uses three databases:
+* resources database;
+* knowledge database;
+* notes database;
+
+Main database is the notes database: it describes links between your notes. In order to automatize creating some links, ZettelTeX uses knowledges: if you use knowledge that was defined (and, maybe, introduced) in note A inside note B, link ``Note A -> Note B`` will be created during the compilation. More details you can find in the page "Workflow: note linking".
+
+Since one knowledge can have a lot of synonyms, ZettelTeX assigns each knowledge unique ID and stores synonyms information into knowledges database. There is a few nuances with scopes and namespaces, which you can find in the page "Workflow: knowledge management".
+
+The last but not the least thing is a _resources_. Resource is an abstraction for... resources: images, bibliography and so on. Primary, I wanted to create system for easy external sources referencing, but than I realized that I can use same system for graphics, so I decided create an abstraction for these two things, which possibly can be extended for your own purposes. 
+ToDo create links to workflow pages.
+
 ## Resources database
 
 ### Tables
